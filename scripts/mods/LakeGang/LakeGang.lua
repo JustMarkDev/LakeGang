@@ -1,29 +1,13 @@
 local mod = get_mod("LakeGang")
 
---[[
-	Plays "Lake Gang 1" or "Lake Gang 2" whenever the local player's Psyker starts quelling peril
-	(holding Reload) with a weapon enabled in the options (Assail by default). Quelling is the
-	`vent_warp_charge` action, which only exists on Psyker weapons and blitzes; the weapon template name
-	of the action tells us which one is being used.
-
-	No Audio Plugin / Darktide Local Server needed: sounds are played in-process through the Windows
-	MCI API (winmm.dll) via LuaJIT's ffi, which the mod loader exposes as `Mods.lua.ffi`.
-
-	Logging: setup/errors always go to the game's console log as "[MOD][LakeGang][INFO] ...".
-	Per-quell details are added when the "Debug logging" option is on.
-	Logs: %APPDATA%\Fatshark\Darktide\console_logs
-]]
-
 local SOUNDS = {
 	"lake_gang_1.wav",
 	"lake_gang_2.wav",
 }
 
--- The game's working directory is "binaries", so this is how DMF itself reaches the mods folder
 local AUDIO_DIRECTORY = "../mods/LakeGang/audio/"
 local ALIAS_PREFIX = "lakegang_"
 
--- Ignore restarts closer together than this (seconds)
 local DEBOUNCE = 0.3
 
 local SND_ASYNC = 0x0001
@@ -50,8 +34,6 @@ if not ffi or not io then
 	return
 end
 
--- Redefining an existing cdef throws (mods reload, or another mod declared it), so declare each one
--- separately and ignore that error
 for _, declaration in ipairs({
 	"uint32_t mciSendStringA(const char* lpszCommand, char* lpszReturnString, uint32_t cchReturn, void* hwndCallback);",
 	"int mciGetErrorStringA(uint32_t mcierr, char* pszText, uint32_t cchText);",
@@ -70,7 +52,6 @@ if not winmm_loaded then
 end
 
 local sound_paths = {}
--- true when a sound's MCI alias is open; otherwise we fall back to PlaySound (no volume control)
 local mci_open = {}
 local current_sound_index
 local last_sound_index
@@ -84,7 +65,6 @@ local mci_error_string = function(error_code)
 	return ffi.string(buffer)
 end
 
--- Sends an MCI command; failures are logged unless `quiet` (used for commands expected to fail)
 local mci = function(command, quiet)
 	local error_code = winmm.mciSendStringA(command, nil, 0, nil)
 
@@ -118,7 +98,6 @@ end
 
 local close_sounds = function()
 	for index = 1, #SOUNDS do
-		-- Also closes aliases left open by a previous load of this mod (e.g. after a mods reload)
 		mci("close " .. alias(index), true)
 		mci_open[index] = nil
 	end
@@ -149,7 +128,6 @@ local open_sounds = function()
 	end
 end
 
--- Mod volume setting scaled by the game's Master and Sound Effects sliders, as 0-1000 for MCI
 local mci_volume = function()
 	local master = (Application.user_setting("sound_settings", "option_master_slider") or 100) / 100
 	local sfx = (Application.user_setting("sound_settings", "options_sfx_slider") or 100) / 100
@@ -223,8 +201,6 @@ local is_local_player_unit = function(unit)
 	return player ~= nil and player.player_unit == unit
 end
 
--- Weapon template name patterns -> setting that enables sounds for that weapon family.
--- "forcesword_2h_" must come before "forcesword_" since both match great swords.
 local WEAPON_SETTINGS = {
 	{ pattern = "^psyker_throwing_knives", setting_id = "weapon_assail" },
 	{ pattern = "^forcesword_2h_", setting_id = "weapon_force_greatswords" },
