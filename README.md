@@ -9,15 +9,9 @@ By default it only plays while quelling with **Assail**. Every Psyker weapon and
 - [Darktide Mod Loader](https://www.nexusmods.com/warhammer40kdarktide/mods/19)
 - [Darktide Mod Framework](https://www.nexusmods.com/warhammer40kdarktide/mods/8)
 
-No other mods are needed. Sounds are played through Windows' built-in audio API.
-
 ## Installation
 
-1. Put this folder in `Warhammer 40,000 DARKTIDE\mods\` and name it `LakeGang`, for example:
-   ```
-   git clone https://github.com/JustMarkDev/LakeGang.git
-   ```
-   run from inside the `mods` folder.
+1. In `Warhammer 40,000 DARKTIDE\mods\`, run `git clone https://github.com/JustMarkDev/LakeGang.git`.
 2. Add `LakeGang` on its own line in `mods\mod_load_order.txt`.
 
 ## Options
@@ -40,4 +34,4 @@ Logs are in `%APPDATA%\Fatshark\Darktide\console_logs`. Search the newest file f
 
 ## Custom sounds
 
-Replace `audio/lake_gang_1.wav` and `audio/lake_gang_2.wav` with your own WAV files, keeping the same names. Opus and other compressed formats aren't supported by the Windows audio API the mod uses.
+Replace `audio/lake_gang_1.wav` and `audio/lake_gang_2.wav` with your own WAV files, keeping the same names. Compressed formats don't work.
