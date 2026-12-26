@@ -14,10 +14,6 @@ local SND_ASYNC = 0x0001
 local SND_NODEFAULT = 0x0002
 local SND_FILENAME = 0x00020000
 
-local log = function(message, ...)
-	mod:info(message, ...)
-end
-
 local debug_log = function(message, ...)
 	if mod:get("debug_logging") then
 		mod:info(message, ...)
@@ -69,7 +65,7 @@ local mci = function(command, quiet)
 	local error_code = winmm.mciSendStringA(command, nil, 0, nil)
 
 	if error_code ~= 0 and not quiet then
-		log('MCI command "%s" failed: %d %s', command, error_code, mci_error_string(error_code))
+		mod:info('MCI command "%s" failed: %d %s', command, error_code, mci_error_string(error_code))
 	end
 
 	return error_code == 0, error_code
@@ -120,9 +116,9 @@ local open_sounds = function()
 
 			if success then
 				mci_open[index] = true
-				log("opened %s", path)
+				mod:info("opened %s", path)
 			else
-				log("MCI could not open %s (%d %s), falling back to PlaySound", path, error_code, mci_error_string(error_code))
+				mod:info("MCI could not open %s (%d %s), falling back to PlaySound", path, error_code, mci_error_string(error_code))
 			end
 		end
 	end
@@ -186,12 +182,10 @@ local play_lake_gang = function()
 		local success = mci(string.format("play %s from 0", alias(index)))
 
 		debug_log("playing %s via MCI at volume %d/1000 (%s)", SOUNDS[index], volume, success and "ok" or "failed")
-	elseif sound_paths[index] then
+	else
 		local success = winmm.PlaySoundA(sound_paths[index], nil, bit.bor(SND_ASYNC, SND_NODEFAULT, SND_FILENAME)) ~= 0
 
-		log("playing %s via PlaySound (%s)", SOUNDS[index], success and "ok" or "failed")
-	else
-		log("cannot play %s: file was not found at load", SOUNDS[index])
+		mod:info("playing %s via PlaySound (%s)", SOUNDS[index], success and "ok" or "failed")
 	end
 end
 
@@ -230,7 +224,7 @@ local is_weapon_enabled = function(template_name)
 end
 
 mod:hook_require("scripts/extension_systems/weapon/actions/action_vent_warp_charge", function(ActionVentWarpCharge)
-	log("hooked ActionVentWarpCharge")
+	mod:info("hooked ActionVentWarpCharge")
 
 	mod:hook_safe(ActionVentWarpCharge, "start", function(self)
 		local is_local_unit = self._is_local_unit
@@ -279,5 +273,5 @@ mod:command("lakegang", "Play a Lake Gang sound to test the mod", function()
 	play_lake_gang()
 end)
 
-log("loading, audio directory: %s", absolute_path(AUDIO_DIRECTORY))
+mod:info("loading, audio directory: %s", absolute_path(AUDIO_DIRECTORY))
 open_sounds()
